@@ -8,6 +8,15 @@ Algorithms and data structures for spatial computing: collision detection, pathf
 pnpm add @entropy-tamer/reynard-algorithms
 ```
 
+## Entry points
+
+| Subpath | What it gives you |
+| --- | --- |
+| `@entropy-tamer/reynard-algorithms` | The full barrel: data structures, geometry, collision, pathfinding, procedural generation, ML, signals, rendering helpers |
+| `@entropy-tamer/reynard-algorithms/optimization` | `configureOptimization`, `detectCollisions`, `performSpatialQuery`, `OptimizationConfig`, `PerformanceMonitor`, `cleanup` |
+| `@entropy-tamer/reynard-algorithms/noise2d` | `createNoise2D` only, for consumers that want a 2D field without linking the `SimplexNoise` class and its 3D, 4D, multiscale and analysis code |
+| `@entropy-tamer/reynard-algorithms/field-of-view` | `computeFov`, `hasLineOfSight`, `lineCells`, `isOpaqueAt` and the `VisionGrid`/`FieldOfView` types |
+
 ## What the package covers
 
 | Area | Representative implementations |
@@ -105,7 +114,7 @@ The dependency arrow is the useful one: a collision pass uses a spatial index, a
 
 ## Optimization and measurement
 
-`detectCollisions` chooses a broad phase from the input size and then runs the narrow phase on the candidate pairs. The threshold is configurable:
+`detectCollisions` chooses a broad phase from the input size and then runs the narrow phase on the candidate pairs. The threshold is configurable; the defaults are `spatialHashCellSize: 100`, `maxObjectsPerCell: 50` and `hybridThreshold: 100`:
 
 ```typescript
 import { configureOptimization, detectCollisions } from "@entropy-tamer/reynard-algorithms";
@@ -122,7 +131,6 @@ const pairs = detectCollisions(boxes);
 - [`docs/algorithms/INDEX.md`](docs/algorithms/INDEX.md): the guide index.
 - [docs/guides/](docs/guides/): the shared foundations (geometry, memoization, memory pooling, performance, profiling, configuration).
 - [field of view](docs/guides/field-of-view.md): Bresenham line of sight, closed diagonal corners and persistent fog-of-war memory.
-- [sly.so/reynard#algorithms](https://sly.so/reynard#algorithms): the same catalog as a page.
 
 Each guide states the model, the equations, the asymptotic cost and the failure
 modes that the implementation guards against. Start with the guide for the area,
