@@ -171,6 +171,28 @@ export function integralImage(values: Float32Array, width: number, height: numbe
     return table;
 }
 
+/**
+ * Normalized, grid-clipped cell bounds for a rectangle. A negative extent
+ * describes the same rectangle traversed backwards, so the extent is sorted
+ * before clipping; otherwise an inverted range would leak a non-empty
+ * inclusion-exclusion result out of an empty set of cells.
+ */
+function clipRegion(
+    width: number,
+    height: number,
+    x: number,
+    y: number,
+    cellWidth: number,
+    cellHeight: number,
+): { x0: number; y0: number; x1: number; y1: number } {
+    return {
+        x0: clamp(Math.floor(Math.min(x, x + cellWidth)), 0, width),
+        y0: clamp(Math.floor(Math.min(y, y + cellHeight)), 0, height),
+        x1: clamp(Math.ceil(Math.max(x, x + cellWidth)), 0, width),
+        y1: clamp(Math.ceil(Math.max(y, y + cellHeight)), 0, height),
+    };
+}
+
 /** Sum over a rectangle of grid cells, clipped to the grid. */
 export function regionSum(
     table: Float32Array,
@@ -181,10 +203,7 @@ export function regionSum(
     cellWidth: number,
     cellHeight: number,
 ): number {
-    const x0 = clamp(Math.floor(x), 0, width);
-    const y0 = clamp(Math.floor(y), 0, height);
-    const x1 = clamp(Math.ceil(x + cellWidth), 0, width);
-    const y1 = clamp(Math.ceil(y + cellHeight), 0, height);
+    const { x0, y0, x1, y1 } = clipRegion(width, height, x, y, cellWidth, cellHeight);
     const stride = width + 1;
     return table[y1 * stride + x1] - table[y0 * stride + x1] - table[y1 * stride + x0] + table[y0 * stride + x0];
 }
@@ -201,15 +220,13 @@ export function regionMax(
     cellWidth: number,
     cellHeight: number,
 ): number {
-    const x0 = clamp(Math.floor(x), 0, width);
-    const y0 = clamp(Math.floor(y), 0, height);
-    const x1 = clamp(Math.ceil(x + cellWidth), 0, width);
-    const y1 = clamp(Math.ceil(y + cellHeight), 0, height);
-    let max = 0;
+    const { x0, y0, x1, y1 } = clipRegion(width, height, x, y, cellWidth, cellHeight);
+    let max = Number.NEGATIVE_INFINITY;
     for (let cy = y0; cy < y1; cy += 1) {
-        for (let cx = x0; cx < x1; cx += 1) max = Math.max(max, values[cy * width + cx]);
+        for (let cx = x0; cx < x1; cx += 1) max = Math.max(max, values[cy * width + cx] ?? 0);
     }
-    return max;
+    // An empty rectangle has no cells to maximize over; 0 matches regionMean.
+    return max === Number.NEGATIVE_INFINITY ? 0 : max;
 }
 
 /** Mean over a rectangle of grid cells. Returns 0 for an empty rectangle. */
@@ -222,10 +239,7 @@ export function regionMean(
     cellWidth: number,
     cellHeight: number,
 ): number {
-    const x0 = clamp(Math.floor(x), 0, width);
-    const y0 = clamp(Math.floor(y), 0, height);
-    const x1 = clamp(Math.ceil(x + cellWidth), 0, width);
-    const y1 = clamp(Math.ceil(y + cellHeight), 0, height);
+    const { x0, y0, x1, y1 } = clipRegion(width, height, x, y, cellWidth, cellHeight);
     const area = (x1 - x0) * (y1 - y0);
     return area > 0 ? regionSum(table, width, height, x, y, cellWidth, cellHeight) / area : 0;
 }
