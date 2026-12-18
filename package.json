@@ -1,6 +1,6 @@
 {
   "name": "@entropy-tamer/reynard-algorithms",
-  "version": "0.3.5",
+  "version": "0.99.3",
   "description": "Spatial computing primitives such as collision detection and pathfinding, with the data structures and procedural generation helpers built on them",
   "type": "module",
   "sideEffects": false,
@@ -161,14 +161,14 @@
   },
   "dependencies": {},
   "devDependencies": {
+    "@biomejs/biome": "2.5.14",
     "@types/node": "26.6.6",
     "@vitest/coverage-v8": "5.1.0",
     "@vitest/ui": "5.1.0",
     "happy-dom": "20.8.9",
     "typescript": "7.0.2",
     "vite": "8.0.7",
-    "vitest": "5.1.0",
-    "@biomejs/biome": "2.5.14"
+    "vitest": "5.1.0"
   },
   "publishConfig": {
     "access": "public"
